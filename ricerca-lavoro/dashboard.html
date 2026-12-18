@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offerte di lavoro — dashboard</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f3f0; --surface:#fcfcfb; --surface-2:#f0efec; --line:#e2e0da;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#7a7873;
+  --accent:#2a78d6; --accent-soft:#e3eefb; --accent-ink:#1c5cab;
+  --good:#0ca30c; --good-ink:#006300; --good-soft:#e2f4e2;
+  --warn:#fab219; --warn-ink:#7a5200; --warn-soft:#fdf1d6;
+  --crit:#d03b3b; --crit-ink:#a32020; --crit-soft:#fbe4e4;
+  --closed:#8a8883; --closed-soft:#ebeae6;
+  --fresh:#6250d6; --fresh-soft:#ecebfb;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#121211; --surface:#1a1a19; --surface-2:#242422; --line:#33332f;
+    --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8d86;
+    --accent:#3987e5; --accent-soft:#1d2a3b; --accent-ink:#86b6ef;
+    --good-ink:#6fd36f; --good-soft:#17301a; --warn-ink:#f8c860; --warn-soft:#33290f;
+    --crit-ink:#f08b8b; --crit-soft:#3a1a1a; --closed-soft:#2a2a27;
+    --fresh:#9085e9; --fresh-soft:#25213f; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121211; --surface:#1a1a19; --surface-2:#242422; --line:#33332f;
+  --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8d86;
+  --accent:#3987e5; --accent-soft:#1d2a3b; --accent-ink:#86b6ef;
+  --good-ink:#6fd36f; --good-soft:#17301a; --warn-ink:#f8c860; --warn-soft:#33290f;
+  --crit-ink:#f08b8b; --crit-soft:#3a1a1a; --closed-soft:#2a2a27;
+  --fresh:#9085e9; --fresh-soft:#25213f; --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--text-2);margin:0;max-width:720px}
+.meta{color:var(--muted);font-size:13px;text-align:right}
+.btn{text-decoration:none;display:inline-block;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tile:focus-visible,.chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:var(--shadow)}
+.tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.tile .n{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .l{font-size:13px;color:var(--text-2);display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:16px}
+.filters input[type=search]{flex:1 1 220px;min-width:180px}
+input,select{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--text-2);padding:0 4px;cursor:pointer}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.cards{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.card.dim{opacity:.72}
+.rank{grid-row:span 3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--good-soft);color:var(--good-ink);font-variant-numeric:tabular-nums}
+.rank.none{background:var(--surface-2);color:var(--muted);font-weight:500}
+.card h3{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button:hover{text-decoration:underline}
+.co{color:var(--text-2);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{font-size:12.5px;line-height:1;padding:5px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+.st-top{background:var(--good-soft);color:var(--good-ink)}
+.st-aperta{background:var(--accent-soft);color:var(--accent-ink)}
+.st-da-verificare{background:var(--warn-soft);color:var(--warn-ink)}
+.st-chiusa{background:var(--closed-soft);color:var(--muted)}
+.st-scartata{background:var(--crit-soft);color:var(--crit-ink)}
+.chip.fresh{background:var(--fresh-soft);color:var(--fresh);font-weight:600}
+.pl{grid-column:2;font-size:14px;color:var(--text-2);display:grid;gap:4px}
+.pl b{color:var(--text);font-weight:600}
+.actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.actions select{padding:5px 8px;font-size:13px}
+.mine{font-size:12.5px;color:var(--muted)}
+.linknote{grid-column:2;font-size:12.5px;color:var(--muted);margin-top:4px}
+td a{white-space:nowrap}
+aside{display:grid;gap:16px;position:sticky;top:70px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.panel h2{font-size:14px;margin:0 0 2px;letter-spacing:.01em}
+.panel .hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.hbar{display:grid;grid-template-columns:140px 1fr 24px;align-items:center;gap:8px;font-size:13px;padding:3px 0;cursor:pointer;border-radius:6px}
+.hbar:hover .bar{filter:brightness(1.1)}
+.hbar.on .lab{font-weight:650;color:var(--text)}
+.hbar .lab{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{height:14px;position:relative}
+.hbar .bar{height:14px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .v{font-variant-numeric:tabular-nums;color:var(--text-2);text-align:right}
+.vbars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);padding-top:8px}
+.vb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:default}
+.vb .bar{width:100%;max-width:22px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.vb:hover .bar{filter:brightness(1.12)}
+.vlabels{display:flex;gap:2px;font-size:11px;color:var(--muted);margin-top:4px}
+.vlabels span{flex:1;text-align:center}
+#tip{position:fixed;pointer-events:none;background:var(--text);color:var(--surface);font-size:12.5px;padding:6px 9px;border-radius:7px;max-width:260px;opacity:0;transition:opacity .08s;z-index:50}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--text-2);font-weight:600;background:var(--surface-2);cursor:pointer;white-space:nowrap;user-select:none}
+th[aria-sort]::after{content:" ↕";color:var(--muted)}
+th[aria-sort="ascending"]::after{content:" ↑";color:var(--text)}
+th[aria-sort="descending"]::after{content:" ↓";color:var(--text)}
+tbody tr:hover{background:var(--surface-2);cursor:pointer}
+.tablewrap{overflow-x:auto}
+dialog{max-height:calc(100vh - 32px);overflow:auto;border:none;padding:0;border-radius:16px;max-width:680px;width:calc(100% - 32px);background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dlg{padding:22px 24px}
+.dlg h2{margin:0 0 2px;font-size:21px;letter-spacing:-.01em}
+.spec{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:16px 0;font-size:14px}
+.spec dt{color:var(--muted)}
+.spec dd{margin:0}
+.timeline{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:14px}
+.timeline li{position:relative;padding:0 0 10px 10px}
+.timeline li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
+.timeline time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:6px}
+textarea{width:100%;font:inherit;font-size:14px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:64px}
+.empty{padding:40px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{all:unset;padding:6px 11px;font-size:14px;cursor:pointer;color:var(--text-2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.searches{list-style:none;margin:0;padding:0;font-size:13px;display:grid;gap:6px;max-height:230px;overflow:auto}
+.searches li{display:grid;grid-template-columns:44px 1fr;gap:8px}
+.searches time{color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--surface-2);color:var(--text-2);margin-left:4px}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}aside{position:static}.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.linknote{grid-column:1}.filters{position:static}.meta{text-align:left}.tiles{grid-template-columns:repeat(2,1fr)}.spec{grid-template-columns:1fr}.card{grid-template-columns:1fr}.rank{grid-row:auto}.pl,.actions{grid-column:1}}
+@media print{.filters,aside,.actions,#theme{display:none}.card{break-inside:avoid}}
+.co-link{color:var(--accent-ink);font-weight:600;text-decoration:none;border-bottom:1px solid transparent}
+.co-link:hover{border-bottom-color:currentColor}
+.co-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.co-src{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Offerte di lavoro</h1>
+      <p class="sub" id="profilo"></p>
+    </div>
+    <div class="meta">
+      <div id="aggiornato"></div>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" id="csv" type="button">Esporta CSV</button>
+        <button class="btn" id="theme" type="button" aria-label="Cambia tema">◐ Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles" aria-label="Riepilogo per stato"></section>
+
+  <div class="filters" role="search">
+    <input type="search" id="q" placeholder="Cerca titolo, azienda, luogo, note…" aria-label="Cerca">
+    <select id="fArea" aria-label="Area"><option value="">Tutte le aree</option></select>
+    <select id="fMod" aria-label="Modalità"><option value="">Ovunque</option><option>Da remoto</option><option>In sede</option><option>Ibrido</option></select>
+    <select id="fSito" aria-label="Sito"><option value="">Tutti i siti</option></select>
+    <select id="fMine" aria-label="Il mio stato"><option value="">Il mio stato: tutti</option></select>
+    <label class="chk"><input type="checkbox" id="fFresh"> Solo fresche</label>
+    <select id="sort" aria-label="Ordina">
+      <option value="rank">Ordina: migliori prima</option>
+      <option value="recenti">Più recenti (prima vista)</option>
+      <option value="verifica">Ultima verifica</option>
+      <option value="distanza">Più vicine</option>
+      <option value="azienda">Azienda A-Z</option>
+    </select>
+    <div class="seg" role="group" aria-label="Vista">
+      <button type="button" data-view="cards" aria-pressed="true">Schede</button>
+      <button type="button" data-view="table" aria-pressed="false">Tabella</button>
+    </div>
+    <button class="btn" id="reset" type="button">Azzera</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <div class="layout">
+    <main id="list"></main>
+    <aside>
+      <div class="panel">
+        <h2>Offerte per area</h2>
+        <p class="hint">Offerte attive (migliori, aperte e da riverificare). Clic per filtrare.</p>
+        <div id="chartArea"></div>
+      </div>
+      <div class="panel">
+        <h2>Offerte nuove per giorno di ricerca</h2>
+        <p class="hint">Quante offerte sono state registrate per la prima volta in quel giorno.</p>
+        <div id="chartDays"></div>
+      </div>
+      <div class="panel">
+        <h2>Ricerche fatte</h2>
+        <p class="hint" id="nRicerche"></p>
+        <ul class="searches" id="searches"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="tip" role="tooltip"></div>
+
+<script src="dati-esempio.js"></script>
+<script>
+(function(){
+"use strict";
+const D = window.OFFERTE_DATI;
+const list = document.getElementById('list');
+if(!D || !Array.isArray(D.offerte)){
+  list.innerHTML = '<div class="empty">Non trovo <code>dati-esempio.js</code> nella stessa cartella di questa pagina.</div>';
+  return;
+}
+const STATI = {
+  'top':          {lab:'Tra le migliori', ico:'★', col:'var(--good)'},
+  'aperta':       {lab:'Aperta',          ico:'●', col:'var(--accent)'},
+  'da-verificare':{lab:'Da riverificare', ico:'◐', col:'var(--warn)'},
+  'chiusa':       {lab:'Chiusa',          ico:'✕', col:'var(--closed)'},
+  'scartata':     {lab:'Scartata',        ico:'⊘', col:'var(--crit)'}
+};
+const MINE = ['Da valutare','Da candidarmi','Candidato','Colloquio','Non mi interessa'];
+const ATTIVE = ['top','aperta','da-verificare'];
+const LS = 'offerte-lavoro-miei-stati-v1';
+let mine = {};
+try{ mine = JSON.parse(localStorage.getItem(LS)||'{}')||{}; }catch(e){ mine = {}; }
+function saveMine(){ try{ localStorage.setItem(LS, JSON.stringify(mine)); }catch(e){} }
+
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD = s => { if(!s) return '—'; const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/); return m? `${m[3]}/${m[2]}${m[4]||''}` : s; };
+const fmtDT = s => { const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/); return m?`${m[3]}/${m[2]}/${m[1]} alle ${m[4]}`:fmtD(s); };
+const O = D.offerte;
+
+document.getElementById('profilo').textContent = D.profilo || '';
+document.getElementById('aggiornato').textContent = 'Aggiornata il ' + fmtDT(D.aggiornato);
+
+// --- state
+const st = {stato:'attive', q:'', area:'', mod:'', sito:'', mine:'', fresh:false, sort:'rank', view:'cards', tsort:null, tdir:1};
+
+// --- options
+const aree = [...new Set(O.map(o=>o.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
+const fArea = document.getElementById('fArea'); aree.forEach(a=>fArea.add(new Option(a,a)));
+const fSito = document.getElementById('fSito'); [...new Set(O.map(o=>o.sito))].forEach(s=>fSito.add(new Option(s,s)));
+const fMine = document.getElementById('fMine'); MINE.forEach(m=>fMine.add(new Option(m,m)));
+
+// --- tiles
+const TILES = [
+  {k:'attive', lab:'Attive', dot:'var(--text-2)', f:o=>ATTIVE.includes(o.stato)},
+  {k:'top', lab:'Le migliori', dot:STATI.top.col, f:o=>o.stato==='top'},
+  {k:'fresche', lab:'Fresche (24 h)', dot:'var(--fresh)', f:o=>o.fresca && ATTIVE.includes(o.stato)},
+  {k:'da-verificare', lab:'Da riverificare', dot:STATI['da-verificare'].col, f:o=>o.stato==='da-verificare'},
+  {k:'chiusa', lab:'Chiuse', dot:STATI.chiusa.col, f:o=>o.stato==='chiusa'},
+  {k:'scartata', lab:'Scartate', dot:STATI.scartata.col, f:o=>o.stato==='scartata'},
+  {k:'tutte', lab:'Tutte', dot:'var(--muted)', f:()=>true},
+];
+const tilesEl = document.getElementById('tiles');
+function renderTiles(){
+  tilesEl.innerHTML = TILES.map(t=>`<button type="button" class="tile" data-k="${t.k}" aria-pressed="${st.stato===t.k}">
+    <div class="n">${O.filter(t.f).length}</div><div class="l"><span class="dot" style="background:${t.dot}"></span>${t.lab}</div></button>`).join('')
+}
+tilesEl.addEventListener('click',e=>{const b=e.target.closest('.tile'); if(!b) return; st.stato = (st.stato===b.dataset.k && b.dataset.k!=='attive')?'attive':b.dataset.k; render();});
+
+// --- filtering
+function matches(o){
+  const t = TILES.find(t=>t.k===st.stato);
+  if(t && !t.f(o)) return false;
+  if(st.area && o.area!==st.area) return false;
+  if(st.mod && o.modalita!==st.mod) return false;
+  if(st.sito && o.sito!==st.sito) return false;
+  if(st.fresh && !o.fresca) return false;
+  if(st.mine){ const m=(mine[o.id]||{}).s||'Da valutare'; if(m!==st.mine) return false; }
+  if(st.q){
+    const hay = [o.titolo,o.azienda,o.luogo,o.modalita,o.sito,o.area,o.perche,o.limite,o.motivo,o.paga,o.contratto,o.orario,(mine[o.id]||{}).n].join(' ').toLowerCase();
+    if(!st.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))) return false;
+  }
+  return true;
+}
+const ORD = {'top':0,'aperta':1,'da-verificare':2,'chiusa':3,'scartata':4};
+function sorter(a,b){
+  switch(st.sort){
+    case 'recenti': return (b.prima_vista||'').localeCompare(a.prima_vista||'') || ORD[a.stato]-ORD[b.stato];
+    case 'verifica': return (b.ultima_verifica||'').localeCompare(a.ultima_verifica||'');
+    case 'distanza': { const da = a.modalita==='Da remoto'?0:(a.minuti==null?999:a.minuti), db = b.modalita==='Da remoto'?0:(b.minuti==null?999:b.minuti); return da-db || ORD[a.stato]-ORD[b.stato]; }
+    case 'azienda': return a.azienda.localeCompare(b.azienda,'it');
+    default: return ORD[a.stato]-ORD[b.stato] || (a.rank||99)-(b.rank||99) || (b.fresca-a.fresca) || (b.ultima_verifica||'').localeCompare(a.ultima_verifica||'');
+  }
+}
+
+function statoChip(o){ const s=STATI[o.stato]||{lab:o.stato,ico:''}; return `<span class="chip st-${esc(o.stato)}"><span aria-hidden="true">${s.ico}</span>${s.lab}</span>`; }
+function dove(o){ return o.modalita==='Da remoto' ? 'Da remoto' : `${esc(o.luogo)}${o.minuti?` · ~${o.minuti} min`:''}${o.modalita==='Ibrido'?' · ibrido':''}`; }
+function mineSelect(o){
+  const cur=(mine[o.id]||{}).s||'Da valutare';
+  return `<label class="mine">Il mio stato <select data-mine="${esc(o.id)}" aria-label="Il mio stato per ${esc(o.titolo)}">${MINE.map(m=>`<option${m===cur?' selected':''}>${m}</option>`).join('')}</select></label>`;
+}
+function coLink(o){
+  const href=o.url_ufficiale||o.url; if(!href) return esc(o.azienda);
+  const off=!!o.url_ufficiale, search=/\/jobs\/search/.test(o.url||'');
+  const tip= off ? (o.fonte_ufficiale||'Annuncio sul sito ufficiale dell\'azienda') : (search?'Ricerca sul portale: annuncio non presente sul sito aziendale':'Annuncio su '+(o.sito||'portale')+': non presente sul sito aziendale');
+  const lab= off ? 'sito ufficiale' : (search?'cerca sul portale':(o.sito||'portale'));
+  return `<a class="co-link" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(tip)}">${esc(o.azienda)}<span class="co-src">${esc(lab)} ↗</span></a>`;
+}
+function siteLabel(o){ const search=/\/jobs\/search/.test(o.url||''); return (search?'Cerca su ':'')+(o.sito||'portale'); }
+function linkButtons(o){
+  const b=[];
+  if(o.url_ufficiale) b.push(`<a class="btn primary" href="${esc(o.url_ufficiale)}" target="_blank" rel="noopener" title="${esc(o.fonte_ufficiale||'Sito ufficiale')}">Annuncio sul sito di ${esc(o.azienda.split(' (')[0])} ↗</a>`);
+  if(o.url) b.push(`<a class="btn${o.url_ufficiale?'':' primary'}" href="${esc(o.url)}" target="_blank" rel="noopener">${o.url_ufficiale?esc(siteLabel(o)):'Annuncio su '+esc(siteLabel(o))} ↗</a>`);
+  if(o.url_carriere && !o.url_ufficiale) b.push(`<a class="btn" href="${esc(o.url_carriere)}" target="_blank" rel="noopener">Pagina carriere ↗</a>`);
+  if(!b.length) b.push('<span class="mine">Link non salvato</span>');
+  return b.join('');
+}
+function linkCompact(o){
+  const b=[];
+  if(o.url_ufficiale) b.push(`<a href="${esc(o.url_ufficiale)}" target="_blank" rel="noopener" title="${esc(o.fonte_ufficiale||'')}">Sito ↗</a>`);
+  if(o.url) b.push(`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.sito||'portale')} ↗</a>`);
+  if(o.url_carriere && !o.url_ufficiale) b.push(`<a href="${esc(o.url_carriere)}" target="_blank" rel="noopener">Carriere ↗</a>`);
+  return b.join(' · ')||'—';
+}
+function card(o){
+  const dim = o.stato==='chiusa'||o.stato==='scartata';
+  const chips = [statoChip(o),
+    o.fresca?'<span class="chip fresh">⚡ Fresca</span>':'',
+    `<span class="chip">${esc(o.area||'—')}</span>`,
+    `<span class="chip">📍 ${dove(o)}</span>`,
+    o.paga&&o.paga!=='non indicata'?`<span class="chip">💶 ${esc(o.paga)}</span>`:'',
+    o.contratto&&o.contratto!=='non indicato'?`<span class="chip">${esc(o.contratto)}</span>`:'',
+    o.orario&&o.orario!=='non indicato'?`<span class="chip">🕒 ${esc(o.orario)}</span>`:'',
+    o.candidati?`<span class="chip">👥 ${esc(o.candidati)}</span>`:'',
+    `<span class="chip">${esc(o.sito)}</span>`].join('');
+  const body = o.stato==='scartata'
+    ? `<div><b>Motivo:</b> ${esc(o.motivo)}</div>`
+    : `${o.perche?`<div><b>Perché:</b> ${esc(o.perche)}</div>`:''}${o.limite?`<div><b>Limite:</b> ${esc(o.limite)}</div>`:''}`;
+  return `<article class="card${dim?' dim':''}">
+    <div class="rank${o.rank?'':' none'}" title="${o.rank?'Posizione tra le migliori':'Fuori dalle migliori 5'}">${o.rank||'–'}</div>
+    <div><h3><button type="button" data-open="${esc(o.id)}">${esc(o.titolo)}</button></h3>
+      <div class="co">${coLink(o)} · vista dal ${fmtD(o.prima_vista)} · verificata il ${fmtD(o.ultima_verifica)}</div>
+      <div class="chips">${chips}</div></div>
+    <div class="pl">${body}</div>
+    <div class="actions">
+      ${linkButtons(o)}
+      <button class="btn" type="button" data-open="${esc(o.id)}">Dettagli e storia</button>
+      ${mineSelect(o)}
+    </div>
+    ${o.nota_link?`<div class="linknote">${esc(o.nota_link)}</div>`:''}
+  </article>`;
+}
+const COLS = [
+  {k:'rank',lab:'#',v:o=>o.rank||''},
+  {k:'titolo',lab:'Offerta',v:o=>o.titolo},
+  {k:'azienda',lab:'Azienda',v:o=>o.azienda},
+  {k:'stato',lab:'Stato',v:o=>ORD[o.stato],h:o=>statoChip(o)+(o.fresca?' <span class="chip fresh">⚡</span>':'')},
+  {k:'area',lab:'Area',v:o=>o.area},
+  {k:'dove',lab:'Dove',v:o=>o.modalita==='Da remoto'?0:(o.minuti||999),h:o=>dove(o)},
+  {k:'paga',lab:'Paga',v:o=>o.paga},
+  {k:'contratto',lab:'Contratto',v:o=>o.contratto},
+  {k:'prima_vista',lab:'Vista dal',v:o=>o.prima_vista,h:o=>fmtD(o.prima_vista)},
+  {k:'ultima_verifica',lab:'Verificata',v:o=>o.ultima_verifica,h:o=>fmtD(o.ultima_verifica)},
+  {k:'mine',lab:'Il mio stato',v:o=>(mine[o.id]||{}).s||'Da valutare'},
+  {k:'link',lab:'Annuncio',v:o=>o.url_ufficiale?0:1,h:o=>linkCompact(o)},
+];
+function table(rows){
+  if(st.tsort){ const c=COLS.find(c=>c.k===st.tsort); rows=[...rows].sort((a,b)=>{const x=c.v(a),y=c.v(b); return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'it',{numeric:true}))*st.tdir;}); }
+  return `<div class="tablewrap"><table><thead><tr>${COLS.map(c=>`<th scope="col" data-col="${c.k}" aria-sort="${st.tsort===c.k?(st.tdir>0?'ascending':'descending'):'none'}">${c.lab}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(o=>`<tr data-open="${esc(o.id)}">${COLS.map(c=>`<td>${c.h?c.h(o):esc(c.v(o))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function render(){
+  renderTiles();
+  const rows = O.filter(matches).sort(sorter);
+  document.getElementById('count').textContent = `${rows.length} di ${O.length} offerte`;
+  list.innerHTML = rows.length ? (st.view==='cards' ? `<div class="cards">${rows.map(card).join('')}</div>` : table(rows))
+    : '<div class="empty">Nessuna offerta con questi filtri. <button class="btn" type="button" id="reset2">Azzera i filtri</button></div>';
+  renderArea();
+}
+// --- charts
+const tip = document.getElementById('tip');
+function showTip(e,html){ tip.innerHTML=html; tip.style.opacity=1; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); tip.style.left=x+'px'; tip.style.top=(e.clientY+14)+'px'; }
+function hideTip(){ tip.style.opacity=0; }
+function renderArea(){
+  const act = O.filter(o=>ATTIVE.includes(o.stato));
+  const c = {}; act.forEach(o=>c[o.area]=(c[o.area]||0)+1);
+  const arr = Object.entries(c).sort((a,b)=>b[1]-a[1]); const max = Math.max(1,...arr.map(a=>a[1]));
+  document.getElementById('chartArea').innerHTML = arr.map(([a,n])=>`<div class="hbar${st.area===a?' on':''}" data-area="${esc(a)}" data-n="${n}" role="button" tabindex="0" aria-label="${esc(a)}: ${n} offerte attive">
+    <span class="lab">${esc(a)}</span><span class="track"><span class="bar" style="display:block;width:${n/max*100}%"></span></span><span class="v">${n}</span></div>`).join('');
+}
+function renderDays(){
+  const c = {}; O.forEach(o=>{ if(o.prima_vista) c[o.prima_vista]=(c[o.prima_vista]||0)+1; });
+  const days = [...new Set(D.ricerche.map(r=>r.data))].sort();
+  const max = Math.max(1,...days.map(d=>c[d]||0));
+  document.getElementById('chartDays').innerHTML = `<div class="vbars">${days.map(d=>{const n=c[d]||0; const adatte=O.filter(o=>o.prima_vista===d&&o.stato!=='scartata').length;
+    return `<div class="vb" data-tip="<b>${fmtD(d)}</b><br>${n} offerte nuove registrate<br>${adatte} non scartate"><div class="bar" style="height:${n/max*100}%"></div></div>`;}).join('')}</div>
+    <div class="vlabels">${days.map(d=>`<span>${fmtD(d).slice(0,5)}</span>`).join('')}</div>`;
+}
+function renderSearches(){
+  const r = [...D.ricerche].reverse();
+  document.getElementById('nRicerche').textContent = `${D.ricerche.length} ricerche dal ${fmtD(D.ricerche[0].data)}`;
+  document.getElementById('searches').innerHTML = r.map(x=>`<li><time>${fmtD(x.data)}</time><span>${esc(x.nota)}<span class="tag">${esc(x.tipo)}</span></span></li>`).join('');
+}
+document.getElementById('chartArea').addEventListener('click',e=>{const h=e.target.closest('.hbar'); if(!h) return; st.area = st.area===h.dataset.area?'':h.dataset.area; fArea.value=st.area; render();});
+document.getElementById('chartArea').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hbar')){e.preventDefault(); e.target.click();}});
+document.getElementById('chartArea').addEventListener('mousemove',e=>{const h=e.target.closest('.hbar'); if(h) showTip(e,`<b>${esc(h.dataset.area)}</b><br>${h.dataset.n} offerte attive<br>Clic per filtrare`); else hideTip();});
+document.getElementById('chartArea').addEventListener('mouseleave',hideTip);
+document.getElementById('chartDays').addEventListener('mousemove',e=>{const v=e.target.closest('.vb'); if(v) showTip(e,v.dataset.tip); else hideTip();});
+document.getElementById('chartDays').addEventListener('mouseleave',hideTip);
+
+// --- dialog
+const dlg = document.getElementById('dlg');
+function openDlg(id){
+  const o = O.find(x=>x.id===id); if(!o) return;
+  const m = mine[o.id]||{};
+  const rows = [['Stato',statoChip(o)+(o.fresca?' <span class="chip fresh">⚡ Fresca</span>':'')+(o.rank?` <span class="chip st-top">#${o.rank}</span>`:'')],
+    ['Azienda',esc(o.azienda)],['Dove',dove(o)],['Modalità',esc(o.modalita)],['Orario',esc(o.orario||'—')],['Contratto',esc(o.contratto||'—')],['Paga',esc(o.paga||'—')],
+    ['Area',esc(o.area)],['Candidati',esc(o.candidati||'—')],['Pubblicata',esc(fmtD(o.pubblicata))],['Vista la prima volta',fmtD(o.prima_vista)],['Ultima verifica',fmtD(o.ultima_verifica)],['Sito',esc(o.sito)]];
+  if(o.perche) rows.push(['Perché è adatta',esc(o.perche)]);
+  if(o.limite) rows.push(['Limite',esc(o.limite)]);
+  if(o.motivo) rows.push(['Motivo dello scarto',esc(o.motivo)]);
+  document.getElementById('dlgBody').innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+      <div><h2 id="dlgTitle">${esc(o.titolo)}</h2><div class="co">${coLink(o)}</div></div>
+      <button class="btn" type="button" id="dlgClose" aria-label="Chiudi">✕</button></div>
+    <dl class="spec">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <h3 style="font-size:15px;margin:0 0 8px">Dove trovare l'annuncio</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${linkButtons(o)}</div>
+    ${o.fonte_ufficiale?`<p class="mine" style="margin:6px 0 0">Sito ufficiale: ${esc(o.fonte_ufficiale)}</p>`:''}
+    ${o.nota_link?`<p class="mine" style="margin:6px 0 0">${esc(o.nota_link)}</p>`:''}
+    <h3 style="font-size:15px;margin:18px 0 0">Storia nelle ricerche</h3>
+    <ol class="timeline">${(o.storia||[]).map(([d,n])=>`<li><time>${fmtD(d)}</time>${esc(n)}</li>`).join('')}</ol>
+    <h3 style="font-size:15px;margin:14px 0 6px">Le mie note</h3>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${mineSelect(o)}</div>
+    <textarea id="note" placeholder="Es. candidatura inviata sul sito, risposta attesa…">${esc(m.n||'')}</textarea>
+    <p class="mine" style="margin:4px 0 14px">Stato e note restano solo in questo browser.</p>
+`;
+  document.getElementById('dlgClose').onclick = ()=>dlg.close();
+  document.getElementById('note').oninput = e=>{ mine[o.id] = Object.assign({}, mine[o.id], {n:e.target.value}); saveMine(); };
+  if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
+}
+dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+dlg.addEventListener('close',render);
+
+// --- events
+document.addEventListener('click',e=>{
+  const op = e.target.closest('[data-open]'); if(op && !e.target.closest('a,select,label')){ openDlg(op.dataset.open); return; }
+  const th = e.target.closest('th[data-col]'); if(th){ if(st.tsort===th.dataset.col) st.tdir*=-1; else {st.tsort=th.dataset.col; st.tdir=1;} render(); return; }
+  if(e.target.id==='reset2') resetAll();
+});
+document.addEventListener('change',e=>{
+  const s = e.target.closest('select[data-mine]'); if(s){ mine[s.dataset.mine] = Object.assign({}, mine[s.dataset.mine], {s:s.value}); saveMine(); if(!dlg.open) render(); }
+});
+const bind=(id,k,ev='input',get=el=>el.value)=>document.getElementById(id).addEventListener(ev,e=>{st[k]=get(e.target); render();});
+bind('q','q'); bind('fArea','area','change'); bind('fMod','mod','change'); bind('fSito','sito','change'); bind('fMine','mine','change');
+bind('fFresh','fresh','change',el=>el.checked); bind('sort','sort','change');
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ st.view=b.dataset.view; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
+function resetAll(){ Object.assign(st,{stato:'attive',q:'',area:'',mod:'',sito:'',mine:'',fresh:false,sort:'rank'}); ['q','fArea','fMod','fSito','fMine'].forEach(i=>document.getElementById(i).value=''); document.getElementById('fFresh').checked=false; document.getElementById('sort').value='rank'; render(); }
+document.getElementById('reset').addEventListener('click',resetAll);
+document.getElementById('theme').addEventListener('click',()=>{
+  const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark?'light':'dark'; try{localStorage.setItem('offerte-lavoro-tema', r.dataset.theme);}catch(e){}
+});
+try{ const t=localStorage.getItem('offerte-lavoro-tema'); if(t) document.documentElement.dataset.theme=t; }catch(e){}
+document.getElementById('csv').addEventListener('click',()=>{
+  const rows = O.filter(matches).sort(sorter);
+  const H = ['rank','titolo','azienda','stato','fresca','area','luogo','modalita','minuti','orario','contratto','paga','candidati','prima_vista','ultima_verifica','perche','limite','motivo','url_ufficiale','url','url_carriere','nota_link','mio_stato','mie_note'];
+  const q = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv = [H.join(';')].concat(rows.map(o=>H.map(h=> h==='mio_stato'?q((mine[o.id]||{}).s||'Da valutare') : h==='mie_note'?q((mine[o.id]||{}).n||'') : q(o[h])).join(';'))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'})); a.download='offerte-lavoro.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+renderDays(); renderSearches(); render();
+})();
+</script>
+</body>
+</html>
