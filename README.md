@@ -9,6 +9,8 @@ Due automazioni nate da un bisogno reale. Nomi, identificativi e dati personali 
 - **Come funziona:** tre volte a settimana l'agente legge gli annunci recenti, applica criteri scritti, annota motivo e limite di ognuno e aggiorna i dati senza creare doppioni. Una dashboard mostra il risultato. Non si candida mai: decide la persona.
 - **Finora:** 26 ricerche, 113 annunci classificati.
 
+![Dashboard demo: offerte classificate con motivo e limite di ognuna](ricerca-lavoro/dashboard.png)
+
 File: [`istruzioni.md`](ricerca-lavoro/istruzioni.md) · [`dashboard.html`](ricerca-lavoro/dashboard.html), da scaricare con `dati-esempio.js` e aprire nel browser.
 
 ## 2. Backup delle risposte di un modulo web · concluso
